@@ -1,0 +1,8 @@
+<Solution>
+  <Folder Name="/src/">
+    <Project Path="src/3DEducation.API/3DEducation.API.csproj" />
+    <Project Path="src/3DEducation.Application/3DEducation.Application.csproj" />
+    <Project Path="src/3DEducation.Domain/3DEducation.Domain.csproj" />
+    <Project Path="src/3DEducation.Infrastructure/3DEducation.Infrastructure.csproj" />
+  </Folder>
+</Solution>
