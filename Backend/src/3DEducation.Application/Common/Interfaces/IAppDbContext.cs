@@ -8,6 +8,11 @@ public interface IAppDbContext
     DbSet<Continent> Continents { get; }
     DbSet<Country> Countries { get; }
     DbSet<City> Cities { get; }
+    DbSet<Mountain> Mountains { get; }
+    DbSet<River> Rivers { get; }
+    DbSet<Lake> Lakes { get; }
+    DbSet<Ocean> Oceans { get; }
+    DbSet<Sea> Seas { get; }
 
     Task<int> SaveChangesAsync(CancellationToken cancellationToken = default);
 }

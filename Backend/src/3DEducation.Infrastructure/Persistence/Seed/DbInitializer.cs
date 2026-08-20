@@ -68,6 +68,10 @@ public static class DbInitializer
             new City { Name = "Bishkek", Country = kyrgyzstan, Population = 1_074_000, Latitude = 42.8746, Longitude = 74.5698 },
             new City { Name = "Kabul", Country = afghanistan, Population = 4_600_000, Latitude = 34.5553, Longitude = 69.2075 });
 
+        context.Mountains.AddRange(
+            new Mountain { Name = "Pamir", Country = tajikistan, Height = 7495, Latitude = 38.5, Longitude = 73.0, Description = "«Крыша мира» — горная система, включающая пик Исмоила Сомони" },
+            new Mountain { Name = "Hissar Range", Country = tajikistan, Height = 4643, Latitude = 38.8, Longitude = 68.5, Description = "Хребет Памиро-Алая к северу от Душанбе" });
+
         await context.SaveChangesAsync(cancellationToken);
     }
 }

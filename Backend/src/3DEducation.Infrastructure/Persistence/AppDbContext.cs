@@ -13,6 +13,11 @@ public class AppDbContext : DbContext, IAppDbContext
     public DbSet<Continent> Continents => Set<Continent>();
     public DbSet<Country> Countries => Set<Country>();
     public DbSet<City> Cities => Set<City>();
+    public DbSet<Mountain> Mountains => Set<Mountain>();
+    public DbSet<River> Rivers => Set<River>();
+    public DbSet<Lake> Lakes => Set<Lake>();
+    public DbSet<Ocean> Oceans => Set<Ocean>();
+    public DbSet<Sea> Seas => Set<Sea>();
 
     protected override void OnModelCreating(ModelBuilder modelBuilder)
     {

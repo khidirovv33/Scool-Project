@@ -16,4 +16,5 @@ public class Country
     public Continent Continent { get; set; } = null!;
 
     public ICollection<City> Cities { get; set; } = new List<City>();
+    public ICollection<Mountain> Mountains { get; set; } = new List<Mountain>();
 }
