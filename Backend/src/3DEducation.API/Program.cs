@@ -1,6 +1,9 @@
+using Microsoft.EntityFrameworkCore;
 using Serilog;
 using _3DEducation.Application;
 using _3DEducation.Infrastructure;
+using _3DEducation.Infrastructure.Persistence;
+using _3DEducation.Infrastructure.Persistence.Seed;
 
 var builder = WebApplication.CreateBuilder(args);
 
@@ -22,6 +25,11 @@ if (app.Environment.IsDevelopment())
 {
     app.UseSwagger();
     app.UseSwaggerUI();
+
+    using var scope = app.Services.CreateScope();
+    var context = scope.ServiceProvider.GetRequiredService<AppDbContext>();
+    await context.Database.MigrateAsync();
+    await DbInitializer.SeedAsync(context);
 }
 
 app.UseHttpsRedirection();
