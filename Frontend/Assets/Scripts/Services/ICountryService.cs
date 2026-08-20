@@ -1,4 +1,3 @@
-using System.Collections.Generic;
 using System.Threading.Tasks;
 using ThreeDEducation.Models;
 
@@ -6,7 +5,7 @@ namespace ThreeDEducation.Services
 {
     public interface ICountryService
     {
-        Task<List<CountryDto>> GetCountriesAsync();
+        Task<PagedResult<CountryDto>> GetCountriesAsync(int page = 1, int pageSize = 20);
         Task<CountryDto> GetCountryAsync(int id);
     }
 }

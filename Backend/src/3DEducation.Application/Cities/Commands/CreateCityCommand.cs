@@ -1,6 +1,8 @@
+using FluentValidation;
 using _3DEducation.Application.Cities.DTOs;
 using _3DEducation.Application.Common.Interfaces;
 using _3DEducation.Domain.Entities;
+using ValidationException = _3DEducation.Application.Common.Exceptions.ValidationException;
 
 namespace _3DEducation.Application.Cities.Commands;
 
@@ -15,14 +17,22 @@ public record CreateCityCommand(
 public class CreateCityCommandHandler
 {
     private readonly IAppDbContext _context;
+    private readonly IValidator<CreateCityCommand> _validator;
 
-    public CreateCityCommandHandler(IAppDbContext context)
+    public CreateCityCommandHandler(IAppDbContext context, IValidator<CreateCityCommand> validator)
     {
         _context = context;
+        _validator = validator;
     }
 
     public async Task<CityDto> Handle(CreateCityCommand command, CancellationToken cancellationToken = default)
     {
+        var validationResult = await _validator.ValidateAsync(command, cancellationToken);
+        if (!validationResult.IsValid)
+        {
+            throw new ValidationException(validationResult.Errors);
+        }
+
         var city = new City
         {
             Name = command.Name,

@@ -1,6 +1,7 @@
 using Microsoft.AspNetCore.Mvc;
 using _3DEducation.Application.Cities.DTOs;
 using _3DEducation.Application.Cities.Queries;
+using _3DEducation.Application.Common.Models;
 using _3DEducation.Application.Countries.Commands;
 using _3DEducation.Application.Countries.DTOs;
 using _3DEducation.Application.Countries.Queries;
@@ -35,9 +36,9 @@ public class CountriesController : ControllerBase
     }
 
     [HttpGet]
-    public async Task<ActionResult<List<CountryDto>>> GetAll(CancellationToken cancellationToken)
+    public async Task<ActionResult<PagedResult<CountryDto>>> GetAll([FromQuery] int page = 1, [FromQuery] int pageSize = 20, CancellationToken cancellationToken = default)
     {
-        var countries = await _getCountries.Handle(new GetCountriesQuery(), cancellationToken);
+        var countries = await _getCountries.Handle(new GetCountriesQuery(page, pageSize), cancellationToken);
         return Ok(countries);
     }
 

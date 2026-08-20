@@ -1,5 +1,6 @@
 using Microsoft.EntityFrameworkCore;
 using Serilog;
+using _3DEducation.API.Middleware;
 using _3DEducation.Application;
 using _3DEducation.Infrastructure;
 using _3DEducation.Infrastructure.Persistence;
@@ -20,6 +21,7 @@ builder.Services.AddInfrastructure(builder.Configuration);
 var app = builder.Build();
 
 app.UseSerilogRequestLogging();
+app.UseMiddleware<ExceptionHandlingMiddleware>();
 
 if (app.Environment.IsDevelopment())
 {

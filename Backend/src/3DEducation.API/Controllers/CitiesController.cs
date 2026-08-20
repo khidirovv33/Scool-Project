@@ -2,6 +2,7 @@ using Microsoft.AspNetCore.Mvc;
 using _3DEducation.Application.Cities.Commands;
 using _3DEducation.Application.Cities.DTOs;
 using _3DEducation.Application.Cities.Queries;
+using _3DEducation.Application.Common.Models;
 
 namespace _3DEducation.API.Controllers;
 
@@ -30,9 +31,9 @@ public class CitiesController : ControllerBase
     }
 
     [HttpGet]
-    public async Task<ActionResult<List<CityDto>>> GetAll(CancellationToken cancellationToken)
+    public async Task<ActionResult<PagedResult<CityDto>>> GetAll([FromQuery] int page = 1, [FromQuery] int pageSize = 20, CancellationToken cancellationToken = default)
     {
-        var cities = await _getCities.Handle(new GetCitiesQuery(), cancellationToken);
+        var cities = await _getCities.Handle(new GetCitiesQuery(page, pageSize), cancellationToken);
         return Ok(cities);
     }
 

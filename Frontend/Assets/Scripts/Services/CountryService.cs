@@ -1,4 +1,3 @@
-using System.Collections.Generic;
 using System.Threading.Tasks;
 using ThreeDEducation.API;
 using ThreeDEducation.Models;
@@ -14,9 +13,9 @@ namespace ThreeDEducation.Services
             _apiClient = apiClient;
         }
 
-        public Task<List<CountryDto>> GetCountriesAsync()
+        public Task<PagedResult<CountryDto>> GetCountriesAsync(int page = 1, int pageSize = 20)
         {
-            return _apiClient.GetAsync<List<CountryDto>>("/api/countries");
+            return _apiClient.GetAsync<PagedResult<CountryDto>>($"/api/countries?page={page}&pageSize={pageSize}");
         }
 
         public Task<CountryDto> GetCountryAsync(int id)
