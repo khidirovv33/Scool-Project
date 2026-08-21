@@ -1,3 +1,5 @@
+using Microsoft.AspNetCore.Authorization;
+using _3DEducation.Domain.Constants;
 using Microsoft.AspNetCore.Mvc;
 using _3DEducation.Application.Mountains.Commands;
 using _3DEducation.Application.Mountains.DTOs;
@@ -43,7 +45,7 @@ public class MountainsController : ControllerBase
         return mountain is null ? NotFound() : Ok(mountain);
     }
 
-    // TODO: [Authorize(Roles = "Admin")] — после реализации Auth (Phase 6)
+    [Authorize(Roles = RoleNames.Admin)]
     [HttpPost]
     public async Task<ActionResult<MountainDto>> Create(CreateMountainRequest request, CancellationToken cancellationToken)
     {
@@ -54,7 +56,7 @@ public class MountainsController : ControllerBase
         return CreatedAtAction(nameof(GetById), new { id = mountain.Id }, mountain);
     }
 
-    // TODO: [Authorize(Roles = "Admin")] — после реализации Auth (Phase 6)
+    [Authorize(Roles = RoleNames.Admin)]
     [HttpPut("{id:int}")]
     public async Task<ActionResult<MountainDto>> Update(int id, UpdateMountainRequest request, CancellationToken cancellationToken)
     {
@@ -65,7 +67,7 @@ public class MountainsController : ControllerBase
         return mountain is null ? NotFound() : Ok(mountain);
     }
 
-    // TODO: [Authorize(Roles = "Admin")] — после реализации Auth (Phase 6)
+    [Authorize(Roles = RoleNames.Admin)]
     [HttpDelete("{id:int}")]
     public async Task<IActionResult> Delete(int id, CancellationToken cancellationToken)
     {

@@ -1,4 +1,5 @@
 using Microsoft.EntityFrameworkCore;
+using _3DEducation.Domain.Constants;
 using _3DEducation.Domain.Entities;
 
 namespace _3DEducation.Infrastructure.Persistence.Seed;
@@ -8,6 +9,16 @@ public static class DbInitializer
 {
     public static async Task SeedAsync(AppDbContext context, CancellationToken cancellationToken = default)
     {
+        if (!await context.Roles.AnyAsync(cancellationToken))
+        {
+            context.Roles.AddRange(
+                new Role { Name = RoleNames.Admin },
+                new Role { Name = RoleNames.Teacher },
+                new Role { Name = RoleNames.Student });
+
+            await context.SaveChangesAsync(cancellationToken);
+        }
+
         if (await context.Continents.AnyAsync(cancellationToken))
         {
             return;

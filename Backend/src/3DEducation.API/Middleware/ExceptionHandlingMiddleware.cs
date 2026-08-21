@@ -36,6 +36,18 @@ public class ExceptionHandlingMiddleware
                 errors
             }));
         }
+        catch (UnauthorizedAccessException ex)
+        {
+            context.Response.ContentType = "application/json";
+            context.Response.StatusCode = (int)HttpStatusCode.Unauthorized;
+
+            await context.Response.WriteAsync(JsonSerializer.Serialize(new
+            {
+                success = false,
+                message = ex.Message,
+                errors = Array.Empty<object>()
+            }));
+        }
         catch (Exception ex)
         {
             _logger.LogError(ex, "Unhandled exception");

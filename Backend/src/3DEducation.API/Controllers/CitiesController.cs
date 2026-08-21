@@ -1,3 +1,5 @@
+using Microsoft.AspNetCore.Authorization;
+using _3DEducation.Domain.Constants;
 using Microsoft.AspNetCore.Mvc;
 using _3DEducation.Application.Cities.Commands;
 using _3DEducation.Application.Cities.DTOs;
@@ -44,7 +46,7 @@ public class CitiesController : ControllerBase
         return city is null ? NotFound() : Ok(city);
     }
 
-    // TODO: [Authorize(Roles = "Admin")] — после реализации Auth (Phase 6)
+    [Authorize(Roles = RoleNames.Admin)]
     [HttpPost]
     public async Task<ActionResult<CityDto>> Create(CreateCityRequest request, CancellationToken cancellationToken)
     {
@@ -56,7 +58,7 @@ public class CitiesController : ControllerBase
         return CreatedAtAction(nameof(GetById), new { id = city.Id }, city);
     }
 
-    // TODO: [Authorize(Roles = "Admin")] — после реализации Auth (Phase 6)
+    [Authorize(Roles = RoleNames.Admin)]
     [HttpPut("{id:int}")]
     public async Task<ActionResult<CityDto>> Update(int id, UpdateCityRequest request, CancellationToken cancellationToken)
     {
@@ -68,7 +70,7 @@ public class CitiesController : ControllerBase
         return city is null ? NotFound() : Ok(city);
     }
 
-    // TODO: [Authorize(Roles = "Admin")] — после реализации Auth (Phase 6)
+    [Authorize(Roles = RoleNames.Admin)]
     [HttpDelete("{id:int}")]
     public async Task<IActionResult> Delete(int id, CancellationToken cancellationToken)
     {

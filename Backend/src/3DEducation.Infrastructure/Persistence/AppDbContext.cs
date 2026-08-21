@@ -18,6 +18,9 @@ public class AppDbContext : DbContext, IAppDbContext
     public DbSet<Lake> Lakes => Set<Lake>();
     public DbSet<Ocean> Oceans => Set<Ocean>();
     public DbSet<Sea> Seas => Set<Sea>();
+    public DbSet<Role> Roles => Set<Role>();
+    public DbSet<User> Users => Set<User>();
+    public DbSet<RefreshToken> RefreshTokens => Set<RefreshToken>();
 
     protected override void OnModelCreating(ModelBuilder modelBuilder)
     {

@@ -13,6 +13,9 @@ public interface IAppDbContext
     DbSet<Lake> Lakes { get; }
     DbSet<Ocean> Oceans { get; }
     DbSet<Sea> Seas { get; }
+    DbSet<Role> Roles { get; }
+    DbSet<User> Users { get; }
+    DbSet<RefreshToken> RefreshTokens { get; }
 
     Task<int> SaveChangesAsync(CancellationToken cancellationToken = default);
 }

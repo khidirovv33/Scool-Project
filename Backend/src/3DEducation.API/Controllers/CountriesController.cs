@@ -1,3 +1,5 @@
+using Microsoft.AspNetCore.Authorization;
+using _3DEducation.Domain.Constants;
 using Microsoft.AspNetCore.Mvc;
 using _3DEducation.Application.Cities.DTOs;
 using _3DEducation.Application.Cities.Queries;
@@ -68,7 +70,7 @@ public class CountriesController : ControllerBase
         return Ok(mountains);
     }
 
-    // TODO: [Authorize(Roles = "Admin")] — после реализации Auth (Phase 6)
+    [Authorize(Roles = RoleNames.Admin)]
     [HttpPost]
     public async Task<ActionResult<CountryDto>> Create(CreateCountryRequest request, CancellationToken cancellationToken)
     {
@@ -80,7 +82,7 @@ public class CountriesController : ControllerBase
         return CreatedAtAction(nameof(GetById), new { id = country.Id }, country);
     }
 
-    // TODO: [Authorize(Roles = "Admin")] — после реализации Auth (Phase 6)
+    [Authorize(Roles = RoleNames.Admin)]
     [HttpPut("{id:int}")]
     public async Task<ActionResult<CountryDto>> Update(int id, UpdateCountryRequest request, CancellationToken cancellationToken)
     {
@@ -92,7 +94,7 @@ public class CountriesController : ControllerBase
         return country is null ? NotFound() : Ok(country);
     }
 
-    // TODO: [Authorize(Roles = "Admin")] — после реализации Auth (Phase 6)
+    [Authorize(Roles = RoleNames.Admin)]
     [HttpDelete("{id:int}")]
     public async Task<IActionResult> Delete(int id, CancellationToken cancellationToken)
     {

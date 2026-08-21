@@ -1,3 +1,5 @@
+using Microsoft.AspNetCore.Authorization;
+using _3DEducation.Domain.Constants;
 using Microsoft.AspNetCore.Mvc;
 using _3DEducation.Application.Rivers.Commands;
 using _3DEducation.Application.Rivers.DTOs;
@@ -43,7 +45,7 @@ public class RiversController : ControllerBase
         return river is null ? NotFound() : Ok(river);
     }
 
-    // TODO: [Authorize(Roles = "Admin")] — после реализации Auth (Phase 6)
+    [Authorize(Roles = RoleNames.Admin)]
     [HttpPost]
     public async Task<ActionResult<RiverDto>> Create(CreateRiverRequest request, CancellationToken cancellationToken)
     {
@@ -52,7 +54,7 @@ public class RiversController : ControllerBase
         return CreatedAtAction(nameof(GetById), new { id = river.Id }, river);
     }
 
-    // TODO: [Authorize(Roles = "Admin")] — после реализации Auth (Phase 6)
+    [Authorize(Roles = RoleNames.Admin)]
     [HttpPut("{id:int}")]
     public async Task<ActionResult<RiverDto>> Update(int id, UpdateRiverRequest request, CancellationToken cancellationToken)
     {
@@ -61,7 +63,7 @@ public class RiversController : ControllerBase
         return river is null ? NotFound() : Ok(river);
     }
 
-    // TODO: [Authorize(Roles = "Admin")] — после реализации Auth (Phase 6)
+    [Authorize(Roles = RoleNames.Admin)]
     [HttpDelete("{id:int}")]
     public async Task<IActionResult> Delete(int id, CancellationToken cancellationToken)
     {

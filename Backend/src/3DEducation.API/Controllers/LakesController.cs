@@ -1,3 +1,5 @@
+using Microsoft.AspNetCore.Authorization;
+using _3DEducation.Domain.Constants;
 using Microsoft.AspNetCore.Mvc;
 using _3DEducation.Application.Lakes.Commands;
 using _3DEducation.Application.Lakes.DTOs;
@@ -43,7 +45,7 @@ public class LakesController : ControllerBase
         return lake is null ? NotFound() : Ok(lake);
     }
 
-    // TODO: [Authorize(Roles = "Admin")] — после реализации Auth (Phase 6)
+    [Authorize(Roles = RoleNames.Admin)]
     [HttpPost]
     public async Task<ActionResult<LakeDto>> Create(CreateLakeRequest request, CancellationToken cancellationToken)
     {
@@ -52,7 +54,7 @@ public class LakesController : ControllerBase
         return CreatedAtAction(nameof(GetById), new { id = lake.Id }, lake);
     }
 
-    // TODO: [Authorize(Roles = "Admin")] — после реализации Auth (Phase 6)
+    [Authorize(Roles = RoleNames.Admin)]
     [HttpPut("{id:int}")]
     public async Task<ActionResult<LakeDto>> Update(int id, UpdateLakeRequest request, CancellationToken cancellationToken)
     {
@@ -61,7 +63,7 @@ public class LakesController : ControllerBase
         return lake is null ? NotFound() : Ok(lake);
     }
 
-    // TODO: [Authorize(Roles = "Admin")] — после реализации Auth (Phase 6)
+    [Authorize(Roles = RoleNames.Admin)]
     [HttpDelete("{id:int}")]
     public async Task<IActionResult> Delete(int id, CancellationToken cancellationToken)
     {

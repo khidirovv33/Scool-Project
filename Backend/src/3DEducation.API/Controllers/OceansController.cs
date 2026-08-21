@@ -1,3 +1,5 @@
+using Microsoft.AspNetCore.Authorization;
+using _3DEducation.Domain.Constants;
 using Microsoft.AspNetCore.Mvc;
 using _3DEducation.Application.Oceans.Commands;
 using _3DEducation.Application.Oceans.DTOs;
@@ -43,7 +45,7 @@ public class OceansController : ControllerBase
         return ocean is null ? NotFound() : Ok(ocean);
     }
 
-    // TODO: [Authorize(Roles = "Admin")] — после реализации Auth (Phase 6)
+    [Authorize(Roles = RoleNames.Admin)]
     [HttpPost]
     public async Task<ActionResult<OceanDto>> Create(CreateOceanRequest request, CancellationToken cancellationToken)
     {
@@ -52,7 +54,7 @@ public class OceansController : ControllerBase
         return CreatedAtAction(nameof(GetById), new { id = ocean.Id }, ocean);
     }
 
-    // TODO: [Authorize(Roles = "Admin")] — после реализации Auth (Phase 6)
+    [Authorize(Roles = RoleNames.Admin)]
     [HttpPut("{id:int}")]
     public async Task<ActionResult<OceanDto>> Update(int id, UpdateOceanRequest request, CancellationToken cancellationToken)
     {
@@ -61,7 +63,7 @@ public class OceansController : ControllerBase
         return ocean is null ? NotFound() : Ok(ocean);
     }
 
-    // TODO: [Authorize(Roles = "Admin")] — после реализации Auth (Phase 6)
+    [Authorize(Roles = RoleNames.Admin)]
     [HttpDelete("{id:int}")]
     public async Task<IActionResult> Delete(int id, CancellationToken cancellationToken)
     {

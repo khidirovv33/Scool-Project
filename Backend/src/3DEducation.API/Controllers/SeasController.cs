@@ -1,3 +1,5 @@
+using Microsoft.AspNetCore.Authorization;
+using _3DEducation.Domain.Constants;
 using Microsoft.AspNetCore.Mvc;
 using _3DEducation.Application.Seas.Commands;
 using _3DEducation.Application.Seas.DTOs;
@@ -43,7 +45,7 @@ public class SeasController : ControllerBase
         return sea is null ? NotFound() : Ok(sea);
     }
 
-    // TODO: [Authorize(Roles = "Admin")] — после реализации Auth (Phase 6)
+    [Authorize(Roles = RoleNames.Admin)]
     [HttpPost]
     public async Task<ActionResult<SeaDto>> Create(CreateSeaRequest request, CancellationToken cancellationToken)
     {
@@ -52,7 +54,7 @@ public class SeasController : ControllerBase
         return CreatedAtAction(nameof(GetById), new { id = sea.Id }, sea);
     }
 
-    // TODO: [Authorize(Roles = "Admin")] — после реализации Auth (Phase 6)
+    [Authorize(Roles = RoleNames.Admin)]
     [HttpPut("{id:int}")]
     public async Task<ActionResult<SeaDto>> Update(int id, UpdateSeaRequest request, CancellationToken cancellationToken)
     {
@@ -61,7 +63,7 @@ public class SeasController : ControllerBase
         return sea is null ? NotFound() : Ok(sea);
     }
 
-    // TODO: [Authorize(Roles = "Admin")] — после реализации Auth (Phase 6)
+    [Authorize(Roles = RoleNames.Admin)]
     [HttpDelete("{id:int}")]
     public async Task<IActionResult> Delete(int id, CancellationToken cancellationToken)
     {
