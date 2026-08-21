@@ -74,19 +74,37 @@ dotnet test
    - `Input System` (по ТЗ, миграция с legacy Input — отдельная задача);
    - `TextMeshPro`.
 4. Создать сцены `MainScene`, `EarthScene`, `LessonScene` в соответствующих папках `Assets/Scenes/`.
+5. На сцене создать GameObject-композицию: сконструировать `ApiClient` + все сервисы, вызвать
+   `InformationPanelController.Initialize(...)` и `SearchPanelController.Initialize(...)` — готового
+   bootstrap-скрипта пока нет (нужен, когда будет сцена и её объекты), это следующий шаг после установки Unity.
 
-### Что уже есть
+### Что уже есть (весь Assets/Scripts — только код, не проверялся в редакторе)
 
-- `Scripts/Camera/CameraController.cs` — Rotate/Zoom/Pan/Reset/FocusOnObject/FlyToLocation;
-- `Scripts/Geography/CoordinateUtility.cs` — Lat/Lon ↔ позиция на сфере;
-- `Scripts/API/ApiClient.cs` — обёртка над UnityWebRequest (GET/POST, JWT-заголовок);
-- `Scripts/Services/ICountryService.cs`, `CountryService.cs`, `ISearchService.cs`, `SearchService.cs`;
-- `Scripts/Models/CountryDto.cs`, `SearchResultDto.cs`, `PagedResult.cs`.
+- `Camera/CameraController.cs` — Rotate/Zoom/Pan/Reset/FocusOnObject/FlyToLocation;
+- `Geography/CoordinateUtility.cs` — Lat/Lon ↔ позиция на сфере;
+- `Geography/GeoObjectMarker.cs` — маркер объекта на сфере (Id + Type для raycast-выбора);
+- `Geography/ObjectSelector.cs` — Mouse/Touch → Raycast → Object ID (раздел 14 ТЗ);
+- `Core/AppState.cs` — централизованное состояние (CurrentUser/CurrentObject/ActiveLayers/CurrentLesson/
+  CurrentLessonStep/CameraState/TeacherMode, раздел 28 ТЗ), `MapLayer` (флаги слоёв), `CameraState`;
+- `API/ApiClient.cs` — обёртка над UnityWebRequest (GET/POST/PUT/DELETE, JWT-заголовок);
+- `Services/` — `AuthService` (register/login/refresh/logout + `TokenStore` на PlayerPrefs),
+  `CountryService`, `CityService`, `MountainService`, `RiverService`, `LakeService`, `OceanService`,
+  `SeaService`, `SearchService`, `LessonService`, `QuestionService`, `GeoObjectResolver` (сводит любой
+  DTO геообъекта к единому `GeoObjectDetails` для Information Panel);
+- `UI/InformationPanelController.cs` — раздел 15 ТЗ (название/статистика/описание/"Перейти");
+- `UI/SearchPanelController.cs`, `SearchResultItem.cs` — раздел 16 ТЗ (Search → Result → FlyTo → Info Panel);
+- `Models/` — DTO под все backend-эндпоинты (Country/City/Mountain/River/Lake/Ocean/Sea/Auth/User/Lesson/
+  LessonStep/Question/Answer/SearchResult/PagedResult/GeoObjectDetails).
+
+Чего ещё нет: Teacher Mode (рисование/аннотации), Lesson Player UI, Day/Night, Terrain, слои на карте
+(enum `MapLayer` есть, применения к рендеру сцены — нет) — все требуют реальной сцены в Unity Editor.
 
 ## Статус
 
-- [x] Backend Phase 0–3 — Country/Continent/City, Mountain/River/Lake/Ocean/Sea, Search, Validation, Pagination, единый формат ошибок.
-- [x] Backend Auth — JWT/Refresh Token, User/Role, register/login/refresh/logout, Users API, авторизация на всех mutation-эндпоинтах.
-- [x] Backend Lessons — Lesson/LessonStep/Question/Answer, проверка владения (Teacher редактирует только свои уроки).
-- [x] Backend Testing — 46 unit + integration тестов, все зелёные.
-- [ ] Frontend Phase 1+ — требует установленный Unity Editor (не установлен на этой машине).
+- [x] Backend — весь MVP (P0) + почти весь P1: Country/City/Mountain/River/Lake/Ocean/Sea, Search,
+  Validation, Pagination, единый формат ошибок, JWT Auth, Lessons/Questions с проверкой владения,
+  46 тестов (unit + integration), все зелёные.
+- [x] Frontend — сервисный слой на C# под весь backend API (Auth, все геообъекты, Search, Lessons,
+  Questions), централизованное состояние (AppState), выбор объекта по Raycast, Information Panel и
+  Search Panel controllers. Код не проверялся в реальном Unity — редактор не установлен на этой машине.
+- [ ] Frontend: 3D Земля, сцены, Teacher Mode, Lesson Player, слои/Day-Night/Terrain — требуют Unity Editor.

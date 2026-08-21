@@ -34,10 +34,29 @@ namespace ThreeDEducation.API
             return JsonConvert.DeserializeObject<T>(request.downloadHandler.text);
         }
 
-        public async Task<TResponse> PostAsync<TRequest, TResponse>(string path, TRequest body)
+        public Task<TResponse> PostAsync<TRequest, TResponse>(string path, TRequest body)
+        {
+            return SendWithBodyAsync<TRequest, TResponse>(UnityWebRequest.kHttpVerbPOST, path, body);
+        }
+
+        public Task<TResponse> PutAsync<TRequest, TResponse>(string path, TRequest body)
+        {
+            return SendWithBodyAsync<TRequest, TResponse>(UnityWebRequest.kHttpVerbPUT, path, body);
+        }
+
+        public async Task DeleteAsync(string path)
+        {
+            using var request = UnityWebRequest.Delete(_baseUrl + path);
+            request.downloadHandler = new DownloadHandlerBuffer();
+            ApplyHeaders(request);
+
+            await SendAsync(request);
+        }
+
+        private async Task<TResponse> SendWithBodyAsync<TRequest, TResponse>(string method, string path, TRequest body)
         {
             var json = JsonConvert.SerializeObject(body);
-            using var request = new UnityWebRequest(_baseUrl + path, UnityWebRequest.kHttpVerbPOST);
+            using var request = new UnityWebRequest(_baseUrl + path, method);
             var bodyRaw = System.Text.Encoding.UTF8.GetBytes(json);
             request.uploadHandler = new UploadHandlerRaw(bodyRaw);
             request.downloadHandler = new DownloadHandlerBuffer();
