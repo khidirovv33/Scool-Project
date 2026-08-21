@@ -74,9 +74,9 @@ dotnet test
    - `Input System` (по ТЗ, миграция с legacy Input — отдельная задача);
    - `TextMeshPro`.
 4. Создать сцены `MainScene`, `EarthScene`, `LessonScene` в соответствующих папках `Assets/Scenes/`.
-5. На сцене создать GameObject-композицию: сконструировать `ApiClient` + все сервисы, вызвать
-   `InformationPanelController.Initialize(...)` и `SearchPanelController.Initialize(...)` — готового
-   bootstrap-скрипта пока нет (нужен, когда будет сцена и её объекты), это следующий шаг после установки Unity.
+5. Создать пустой GameObject (например, "GameManager"), повесить на него `Core/Bootstrap.cs`, проставить
+   в инспекторе ссылки на `ObjectSelector`, `InformationPanelController`, `SearchPanelController` и адрес
+   backend API — он сам создаст `ApiClient` и все сервисы в `Awake()`.
 
 ### Что уже есть (весь Assets/Scripts — только код, не проверялся в редакторе)
 
@@ -93,11 +93,15 @@ dotnet test
   DTO геообъекта к единому `GeoObjectDetails` для Information Panel);
 - `UI/InformationPanelController.cs` — раздел 15 ТЗ (название/статистика/описание/"Перейти");
 - `UI/SearchPanelController.cs`, `SearchResultItem.cs` — раздел 16 ТЗ (Search → Result → FlyTo → Info Panel);
+- `UI/LayersPanelController.cs` — раздел 17 ТЗ (чекбоксы слоёв → `AppState.ToggleLayer`);
+- `Earth/DayNightController.cs` — раздел 19 ТЗ, минимальная версия (ручное переключение День/Ночь);
+- `Core/Bootstrap.cs` — composition root: создаёт `ApiClient`/сервисы и связывает их с контроллерами сцены;
 - `Models/` — DTO под все backend-эндпоинты (Country/City/Mountain/River/Lake/Ocean/Sea/Auth/User/Lesson/
   LessonStep/Question/Answer/SearchResult/PagedResult/GeoObjectDetails).
 
-Чего ещё нет: Teacher Mode (рисование/аннотации), Lesson Player UI, Day/Night, Terrain, слои на карте
-(enum `MapLayer` есть, применения к рендеру сцены — нет) — все требуют реальной сцены в Unity Editor.
+Чего ещё нет: Teacher Mode (рисование/аннотации), Lesson Player UI, Terrain, реальный рендер слоёв на карте
+(enum `MapLayer` и панель есть, применения к 3D-объектам сцены — нет) — всё это требует реальной сцены в
+Unity Editor.
 
 ## Статус
 
