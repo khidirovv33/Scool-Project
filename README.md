@@ -16,10 +16,14 @@ Clean Architecture: `API → Application → Domain`, `Infrastructure → Applic
 
 ```text
 Backend/src/
-├── 3DEducation.API             — контроллеры, Program.cs, Swagger, Serilog
-├── 3DEducation.Application     — Commands/Queries/DTO/Validators (пока пусто, Phase 1+)
-├── 3DEducation.Domain          — сущности (пока пусто, Phase 1+)
-└── 3DEducation.Infrastructure  — AppDbContext, EF Core, PostgreSQL
+├── 3DEducation.API             — контроллеры, Program.cs, Swagger, Serilog, JWT
+├── 3DEducation.Application     — Commands/Queries/DTO/Validators по фичам
+├── 3DEducation.Domain          — сущности, enum'ы, константы ролей
+└── 3DEducation.Infrastructure  — AppDbContext, EF Core, PostgreSQL, JWT/хеширование паролей
+
+Backend/tests/
+├── 3DEducation.Application.UnitTests  — валидаторы и handlers (EF Core InMemory)
+└── 3DEducation.API.IntegrationTests   — полный HTTP-цикл (WebApplicationFactory + InMemory)
 ```
 
 ### Запуск backend
@@ -30,14 +34,33 @@ Backend/src/
    cd Backend/src/3DEducation.API
    dotnet user-secrets set "ConnectionStrings:DefaultConnection" "Host=localhost;Port=5432;Database=ThreeDEducationDb;Username=postgres;Password=ВАШ_ПАРОЛЬ"
    ```
+   JWT-секрет уже сгенерирован и лежит в user-secrets этой машины; на новой машине сгенерируйте свой:
+   ```bash
+   dotnet user-secrets set "Jwt:SecretKey" "<случайная строка ≥32 байт>"
+   ```
 3. Запуск:
    ```bash
    cd Backend
    dotnet run --project src/3DEducation.API
    ```
-   Swagger UI: `https://localhost:{port}/swagger`
+   Swagger UI: `https://localhost:{port}/swagger` (кнопка Authorize принимает `Bearer <accessToken>`)
 
-Сущностей и миграций пока нет — это Phase 1 (Country/Continent/City) по ТЗ.
+При старте в Development автоматически накатываются миграции и сеется тестовый набор (раздел 81 ТЗ):
+Asia + 6 стран (Tajikistan, Uzbekistan, Kazakhstan, Kyrgyzstan, Afghanistan, China), 5 городов,
+Pamir + Hissar Range, роли Admin/Teacher/Student, урок «Горы Таджикистана» с 2 шагами.
+
+**Тестовые аккаунты** (пароль у обоих `Password123!`):
+- `admin@example.com` — роль Admin
+- `teacher@example.com` — роль Teacher, владелец сидового урока
+
+### Тесты
+
+```bash
+cd Backend
+dotnet test
+```
+
+46 тестов (30 unit + 16 integration), оба проекта используют EF Core InMemory — Postgres не требуется.
 
 ## Frontend (Unity)
 
@@ -57,10 +80,13 @@ Backend/src/
 - `Scripts/Camera/CameraController.cs` — Rotate/Zoom/Pan/Reset/FocusOnObject/FlyToLocation;
 - `Scripts/Geography/CoordinateUtility.cs` — Lat/Lon ↔ позиция на сфере;
 - `Scripts/API/ApiClient.cs` — обёртка над UnityWebRequest (GET/POST, JWT-заголовок);
-- `Scripts/Services/ICountryService.cs`, `CountryService.cs`;
-- `Scripts/Models/CountryDto.cs`.
+- `Scripts/Services/ICountryService.cs`, `CountryService.cs`, `ISearchService.cs`, `SearchService.cs`;
+- `Scripts/Models/CountryDto.cs`, `SearchResultDto.cs`, `PagedResult.cs`.
 
 ## Статус
 
-- [x] Phase 0 — структура backend и frontend, PostgreSQL/EF Core/Swagger/Serilog подключены.
-- [ ] Phase 1 — 3D Prototype (Земля, камера, Countries/Cities API).
+- [x] Backend Phase 0–3 — Country/Continent/City, Mountain/River/Lake/Ocean/Sea, Search, Validation, Pagination, единый формат ошибок.
+- [x] Backend Auth — JWT/Refresh Token, User/Role, register/login/refresh/logout, Users API, авторизация на всех mutation-эндпоинтах.
+- [x] Backend Lessons — Lesson/LessonStep/Question/Answer, проверка владения (Teacher редактирует только свои уроки).
+- [x] Backend Testing — 46 unit + integration тестов, все зелёные.
+- [ ] Frontend Phase 1+ — требует установленный Unity Editor (не установлен на этой машине).

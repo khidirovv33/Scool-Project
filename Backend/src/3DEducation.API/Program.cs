@@ -1,7 +1,9 @@
 using Microsoft.EntityFrameworkCore;
 using Serilog;
 using _3DEducation.API.Middleware;
+using _3DEducation.API.Services;
 using _3DEducation.Application;
+using _3DEducation.Application.Common.Interfaces;
 using _3DEducation.Infrastructure;
 using _3DEducation.Infrastructure.Persistence;
 using _3DEducation.Infrastructure.Persistence.Seed;
@@ -31,6 +33,9 @@ builder.Services.AddSwaggerGen(options =>
     });
 });
 
+builder.Services.AddHttpContextAccessor();
+builder.Services.AddScoped<ICurrentUserService, CurrentUserService>();
+
 builder.Services.AddApplication();
 builder.Services.AddInfrastructure(builder.Configuration);
 
@@ -46,8 +51,9 @@ if (app.Environment.IsDevelopment())
 
     using var scope = app.Services.CreateScope();
     var context = scope.ServiceProvider.GetRequiredService<AppDbContext>();
+    var passwordHasher = scope.ServiceProvider.GetRequiredService<IPasswordHasher>();
     await context.Database.MigrateAsync();
-    await DbInitializer.SeedAsync(context);
+    await DbInitializer.SeedAsync(context, passwordHasher);
 }
 
 app.UseHttpsRedirection();
@@ -58,3 +64,5 @@ app.UseAuthorization();
 app.MapControllers();
 
 app.Run();
+
+public partial class Program { }

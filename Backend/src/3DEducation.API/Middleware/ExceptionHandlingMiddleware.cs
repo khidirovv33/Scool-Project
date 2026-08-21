@@ -9,11 +9,13 @@ public class ExceptionHandlingMiddleware
 {
     private readonly RequestDelegate _next;
     private readonly ILogger<ExceptionHandlingMiddleware> _logger;
+    private readonly IHostEnvironment _environment;
 
-    public ExceptionHandlingMiddleware(RequestDelegate next, ILogger<ExceptionHandlingMiddleware> logger)
+    public ExceptionHandlingMiddleware(RequestDelegate next, ILogger<ExceptionHandlingMiddleware> logger, IHostEnvironment environment)
     {
         _next = next;
         _logger = logger;
+        _environment = environment;
     }
 
     public async Task InvokeAsync(HttpContext context)
@@ -48,6 +50,18 @@ public class ExceptionHandlingMiddleware
                 errors = Array.Empty<object>()
             }));
         }
+        catch (ForbiddenAccessException ex)
+        {
+            context.Response.ContentType = "application/json";
+            context.Response.StatusCode = (int)HttpStatusCode.Forbidden;
+
+            await context.Response.WriteAsync(JsonSerializer.Serialize(new
+            {
+                success = false,
+                message = ex.Message,
+                errors = Array.Empty<object>()
+            }));
+        }
         catch (Exception ex)
         {
             _logger.LogError(ex, "Unhandled exception");
@@ -59,7 +73,8 @@ public class ExceptionHandlingMiddleware
             {
                 success = false,
                 message = "Internal server error",
-                errors = Array.Empty<object>()
+                errors = Array.Empty<object>(),
+                detail = _environment.IsEnvironment("Testing") ? ex.ToString() : null
             }));
         }
     }

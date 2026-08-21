@@ -16,6 +16,10 @@ public interface IAppDbContext
     DbSet<Role> Roles { get; }
     DbSet<User> Users { get; }
     DbSet<RefreshToken> RefreshTokens { get; }
+    DbSet<Lesson> Lessons { get; }
+    DbSet<LessonStep> LessonSteps { get; }
+    DbSet<Question> Questions { get; }
+    DbSet<Answer> Answers { get; }
 
     Task<int> SaveChangesAsync(CancellationToken cancellationToken = default);
 }

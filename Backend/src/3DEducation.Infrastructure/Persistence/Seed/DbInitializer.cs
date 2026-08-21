@@ -1,13 +1,15 @@
 using Microsoft.EntityFrameworkCore;
+using _3DEducation.Application.Common.Interfaces;
 using _3DEducation.Domain.Constants;
 using _3DEducation.Domain.Entities;
+using _3DEducation.Domain.Enums;
 
 namespace _3DEducation.Infrastructure.Persistence.Seed;
 
 /// <summary>Тестовые данные для разработки (раздел 81 ТЗ). Не использовать в реальном продукте без проверки.</summary>
 public static class DbInitializer
 {
-    public static async Task SeedAsync(AppDbContext context, CancellationToken cancellationToken = default)
+    public static async Task SeedAsync(AppDbContext context, IPasswordHasher passwordHasher, CancellationToken cancellationToken = default)
     {
         if (!await context.Roles.AnyAsync(cancellationToken))
         {
@@ -79,10 +81,58 @@ public static class DbInitializer
             new City { Name = "Bishkek", Country = kyrgyzstan, Population = 1_074_000, Latitude = 42.8746, Longitude = 74.5698 },
             new City { Name = "Kabul", Country = afghanistan, Population = 4_600_000, Latitude = 34.5553, Longitude = 69.2075 });
 
+        var pamir = new Mountain { Name = "Pamir", Country = tajikistan, Height = 7495, Latitude = 38.5, Longitude = 73.0, Description = "«Крыша мира» — горная система, включающая пик Исмоила Сомони" };
         context.Mountains.AddRange(
-            new Mountain { Name = "Pamir", Country = tajikistan, Height = 7495, Latitude = 38.5, Longitude = 73.0, Description = "«Крыша мира» — горная система, включающая пик Исмоила Сомони" },
+            pamir,
             new Mountain { Name = "Hissar Range", Country = tajikistan, Height = 4643, Latitude = 38.8, Longitude = 68.5, Description = "Хребет Памиро-Алая к северу от Душанбе" });
 
+        var adminRole = await context.Roles.FirstAsync(r => r.Name == RoleNames.Admin, cancellationToken);
+        var teacherRole = await context.Roles.FirstAsync(r => r.Name == RoleNames.Teacher, cancellationToken);
+        var now = DateTime.UtcNow;
+
+        var demoAdmin = new User
+        {
+            FirstName = "Demo", LastName = "Admin", Email = "admin@example.com",
+            PasswordHash = passwordHasher.Hash("Password123!"),
+            Role = adminRole, RoleId = adminRole.Id,
+            CreatedAt = now, UpdatedAt = now
+        };
+        var demoTeacher = new User
+        {
+            FirstName = "Demo", LastName = "Teacher", Email = "teacher@example.com",
+            PasswordHash = passwordHasher.Hash("Password123!"),
+            Role = teacherRole, RoleId = teacherRole.Id,
+            CreatedAt = now, UpdatedAt = now
+        };
+        context.Users.AddRange(demoAdmin, demoTeacher);
+
+        await context.SaveChangesAsync(cancellationToken);
+
+        var lesson = new Lesson
+        {
+            Title = "Горы Таджикистана",
+            Description = "Изучение основных горных систем",
+            Teacher = demoTeacher,
+            CreatedAt = now,
+            UpdatedAt = now,
+            Steps =
+            {
+                new LessonStep
+                {
+                    Order = 1, Title = "Таджикистан", Description = "Рассмотрим территорию страны",
+                    Latitude = tajikistan.Latitude, Longitude = tajikistan.Longitude, Zoom = 5,
+                    ObjectId = tajikistan.Id, ObjectType = GeoObjectType.Country, Duration = 30
+                },
+                new LessonStep
+                {
+                    Order = 2, Title = "Памир", Description = "Изучим Памир",
+                    Latitude = pamir.Latitude, Longitude = pamir.Longitude, Zoom = 8,
+                    ObjectId = pamir.Id, ObjectType = GeoObjectType.Mountain, Duration = 45
+                }
+            }
+        };
+
+        context.Lessons.Add(lesson);
         await context.SaveChangesAsync(cancellationToken);
     }
 }

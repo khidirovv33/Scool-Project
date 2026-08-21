@@ -5,4 +5,8 @@
     <Project Path="src/3DEducation.Domain/3DEducation.Domain.csproj" />
     <Project Path="src/3DEducation.Infrastructure/3DEducation.Infrastructure.csproj" />
   </Folder>
+  <Folder Name="/tests/">
+    <Project Path="tests/3DEducation.API.IntegrationTests/3DEducation.API.IntegrationTests.csproj" />
+    <Project Path="tests/3DEducation.Application.UnitTests/3DEducation.Application.UnitTests.csproj" />
+  </Folder>
 </Solution>

@@ -22,6 +22,32 @@ namespace _3DEducation.Infrastructure.Persistence.Migrations
 
             NpgsqlModelBuilderExtensions.UseIdentityByDefaultColumns(modelBuilder);
 
+            modelBuilder.Entity("_3DEducation.Domain.Entities.Answer", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("integer");
+
+                    NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(b.Property<int>("Id"));
+
+                    b.Property<bool>("IsCorrect")
+                        .HasColumnType("boolean");
+
+                    b.Property<int>("QuestionId")
+                        .HasColumnType("integer");
+
+                    b.Property<string>("Text")
+                        .IsRequired()
+                        .HasMaxLength(500)
+                        .HasColumnType("character varying(500)");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("QuestionId");
+
+                    b.ToTable("Answers");
+                });
+
             modelBuilder.Entity("_3DEducation.Domain.Entities.City", b =>
                 {
                     b.Property<int>("Id")
@@ -166,6 +192,86 @@ namespace _3DEducation.Infrastructure.Persistence.Migrations
                     b.ToTable("Lakes");
                 });
 
+            modelBuilder.Entity("_3DEducation.Domain.Entities.Lesson", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("integer");
+
+                    NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(b.Property<int>("Id"));
+
+                    b.Property<DateTime>("CreatedAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<string>("Description")
+                        .HasColumnType("text");
+
+                    b.Property<int>("TeacherId")
+                        .HasColumnType("integer");
+
+                    b.Property<string>("Title")
+                        .IsRequired()
+                        .HasMaxLength(200)
+                        .HasColumnType("character varying(200)");
+
+                    b.Property<DateTime>("UpdatedAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("TeacherId");
+
+                    b.ToTable("Lessons");
+                });
+
+            modelBuilder.Entity("_3DEducation.Domain.Entities.LessonStep", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("integer");
+
+                    NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(b.Property<int>("Id"));
+
+                    b.Property<string>("Description")
+                        .HasColumnType("text");
+
+                    b.Property<int>("Duration")
+                        .HasColumnType("integer");
+
+                    b.Property<double>("Latitude")
+                        .HasColumnType("double precision");
+
+                    b.Property<int>("LessonId")
+                        .HasColumnType("integer");
+
+                    b.Property<double>("Longitude")
+                        .HasColumnType("double precision");
+
+                    b.Property<int?>("ObjectId")
+                        .HasColumnType("integer");
+
+                    b.Property<string>("ObjectType")
+                        .HasMaxLength(20)
+                        .HasColumnType("character varying(20)");
+
+                    b.Property<int>("Order")
+                        .HasColumnType("integer");
+
+                    b.Property<string>("Title")
+                        .IsRequired()
+                        .HasMaxLength(200)
+                        .HasColumnType("character varying(200)");
+
+                    b.Property<float>("Zoom")
+                        .HasColumnType("real");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("LessonId");
+
+                    b.ToTable("LessonSteps");
+                });
+
             modelBuilder.Entity("_3DEducation.Domain.Entities.Mountain", b =>
                 {
                     b.Property<int>("Id")
@@ -229,6 +335,33 @@ namespace _3DEducation.Infrastructure.Persistence.Migrations
                     b.HasKey("Id");
 
                     b.ToTable("Oceans");
+                });
+
+            modelBuilder.Entity("_3DEducation.Domain.Entities.Question", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("integer");
+
+                    NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(b.Property<int>("Id"));
+
+                    b.Property<int>("LessonStepId")
+                        .HasColumnType("integer");
+
+                    b.Property<string>("Text")
+                        .IsRequired()
+                        .HasColumnType("text");
+
+                    b.Property<string>("Type")
+                        .IsRequired()
+                        .HasMaxLength(20)
+                        .HasColumnType("character varying(20)");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("LessonStepId");
+
+                    b.ToTable("Questions");
                 });
 
             modelBuilder.Entity("_3DEducation.Domain.Entities.RefreshToken", b =>
@@ -392,6 +525,17 @@ namespace _3DEducation.Infrastructure.Persistence.Migrations
                     b.ToTable("Users");
                 });
 
+            modelBuilder.Entity("_3DEducation.Domain.Entities.Answer", b =>
+                {
+                    b.HasOne("_3DEducation.Domain.Entities.Question", "Question")
+                        .WithMany("Answers")
+                        .HasForeignKey("QuestionId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("Question");
+                });
+
             modelBuilder.Entity("_3DEducation.Domain.Entities.City", b =>
                 {
                     b.HasOne("_3DEducation.Domain.Entities.Country", "Country")
@@ -414,6 +558,28 @@ namespace _3DEducation.Infrastructure.Persistence.Migrations
                     b.Navigation("Continent");
                 });
 
+            modelBuilder.Entity("_3DEducation.Domain.Entities.Lesson", b =>
+                {
+                    b.HasOne("_3DEducation.Domain.Entities.User", "Teacher")
+                        .WithMany()
+                        .HasForeignKey("TeacherId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.Navigation("Teacher");
+                });
+
+            modelBuilder.Entity("_3DEducation.Domain.Entities.LessonStep", b =>
+                {
+                    b.HasOne("_3DEducation.Domain.Entities.Lesson", "Lesson")
+                        .WithMany("Steps")
+                        .HasForeignKey("LessonId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("Lesson");
+                });
+
             modelBuilder.Entity("_3DEducation.Domain.Entities.Mountain", b =>
                 {
                     b.HasOne("_3DEducation.Domain.Entities.Country", "Country")
@@ -423,6 +589,17 @@ namespace _3DEducation.Infrastructure.Persistence.Migrations
                         .IsRequired();
 
                     b.Navigation("Country");
+                });
+
+            modelBuilder.Entity("_3DEducation.Domain.Entities.Question", b =>
+                {
+                    b.HasOne("_3DEducation.Domain.Entities.LessonStep", "LessonStep")
+                        .WithMany("Questions")
+                        .HasForeignKey("LessonStepId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("LessonStep");
                 });
 
             modelBuilder.Entity("_3DEducation.Domain.Entities.RefreshToken", b =>
@@ -457,6 +634,21 @@ namespace _3DEducation.Infrastructure.Persistence.Migrations
                     b.Navigation("Cities");
 
                     b.Navigation("Mountains");
+                });
+
+            modelBuilder.Entity("_3DEducation.Domain.Entities.Lesson", b =>
+                {
+                    b.Navigation("Steps");
+                });
+
+            modelBuilder.Entity("_3DEducation.Domain.Entities.LessonStep", b =>
+                {
+                    b.Navigation("Questions");
+                });
+
+            modelBuilder.Entity("_3DEducation.Domain.Entities.Question", b =>
+                {
+                    b.Navigation("Answers");
                 });
 
             modelBuilder.Entity("_3DEducation.Domain.Entities.Role", b =>
