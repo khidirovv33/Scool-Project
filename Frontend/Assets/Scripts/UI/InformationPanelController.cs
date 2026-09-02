@@ -1,7 +1,7 @@
 using System.Linq;
 using TMPro;
 using UnityEngine;
-using ThreeDEducation.Camera;
+using ThreeDEducation.CameraControl;
 using ThreeDEducation.Core;
 using ThreeDEducation.Geography;
 using ThreeDEducation.Models;

@@ -1,7 +1,7 @@
 using System.Collections;
 using UnityEngine;
 
-namespace ThreeDEducation.Camera
+namespace ThreeDEducation.CameraControl
 {
     /// <summary>
     /// Управляет орбитальной камерой вокруг Земли (Rotate/Zoom/Pan/Reset/FocusOnObject/FlyToLocation).

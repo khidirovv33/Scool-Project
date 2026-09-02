@@ -1,7 +1,7 @@
 using System.Collections.Generic;
 using TMPro;
 using UnityEngine;
-using ThreeDEducation.Camera;
+using ThreeDEducation.CameraControl;
 using ThreeDEducation.Models;
 using ThreeDEducation.Services;
 

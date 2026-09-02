@@ -1,6 +1,6 @@
 using UnityEngine;
 
-namespace ThreeDEducation.Camera
+namespace ThreeDEducation.CameraControl
 {
     /// <summary>Преобразование географических координат (Latitude/Longitude) в позицию на 3D-сфере и обратно.</summary>
     public static class CoordinateUtility
