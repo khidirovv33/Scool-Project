@@ -192,7 +192,9 @@ namespace ThreeDEducation.CameraControl
         {
             var center = earthCenter != null ? earthCenter.position : Vector3.zero;
             var rotation = Quaternion.Euler(_pitch, _yaw, 0f);
-            var offset = rotation * new Vector3(0f, 0f, -_distance);
+            // Смещение вдоль forward камеры: offset = rotation * (0,0,+distance) так, чтобы
+            // position = center - offset давало камеру, направленную ЛИЦОМ к center, а не спиной к нему.
+            var offset = rotation * new Vector3(0f, 0f, _distance);
 
             transform.position = center - offset;
             transform.rotation = rotation;

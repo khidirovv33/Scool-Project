@@ -117,7 +117,9 @@ namespace ThreeDEducation.EditorTools
         {
             var cameraGo = new GameObject("Main Camera");
             cameraGo.tag = "MainCamera";
-            cameraGo.AddComponent<Camera>();
+            var cameraComponent = cameraGo.AddComponent<Camera>();
+            cameraComponent.clearFlags = CameraClearFlags.SolidColor;
+            cameraComponent.backgroundColor = new Color(0.01f, 0.01f, 0.03f); // космос: почти чёрный, не дефолтный дневной skybox
             cameraGo.AddComponent<AudioListener>();
             cameraGo.transform.position = new Vector3(0f, 0f, -8f);
 

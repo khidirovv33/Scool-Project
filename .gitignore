@@ -47,3 +47,4 @@ Backend/.vs/
 # secrets / local config — never commit real credentials
 appsettings.*.local.json
 *.env
+Frontend/Screenshots/
