@@ -18,6 +18,7 @@ namespace ThreeDEducation.Core
         [SerializeField] private ObjectSelector objectSelector;
         [SerializeField] private InformationPanelController informationPanel;
         [SerializeField] private SearchPanelController searchPanel;
+        [SerializeField] private LoginPanelController loginPanel;
 
         public ApiClient ApiClient { get; private set; }
         public IAuthService AuthService { get; private set; }
@@ -60,6 +61,11 @@ namespace ThreeDEducation.Core
             if (searchPanel != null)
             {
                 searchPanel.Initialize(SearchService, GeoObjectResolver);
+            }
+
+            if (loginPanel != null)
+            {
+                loginPanel.Initialize(AuthService);
             }
         }
     }

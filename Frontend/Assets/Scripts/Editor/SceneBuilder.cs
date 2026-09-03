@@ -64,9 +64,10 @@ namespace ThreeDEducation.EditorTools
             var canvas = BuildCanvas();
             var informationPanel = BuildInformationPanel(canvas.transform, cameraController);
             var searchPanel = BuildSearchPanel(canvas.transform, cameraController, informationPanel);
+            var loginPanel = BuildLoginPanel(canvas.transform);
 
             BuildEventSystem();
-            BuildGameManager(informationPanel);
+            BuildGameManager(informationPanel, searchPanel, loginPanel);
 
             System.IO.Directory.CreateDirectory("Assets/Scenes/MainScene");
             EditorSceneManager.SaveScene(scene, "Assets/Scenes/MainScene/MainScene.unity");
@@ -246,6 +247,74 @@ namespace ThreeDEducation.EditorTools
             return controller;
         }
 
+        private static LoginPanelController BuildLoginPanel(Transform canvasTransform)
+        {
+            var rootGo = CreateUIRect("LoginRoot", canvasTransform, new Vector2(0.5f, 1f), new Vector2(0.5f, 1f), new Vector2(0f, -20f), new Vector2(260f, 160f));
+
+            // -- форма входа --
+            var formGo = CreateUIRect("LoginForm", rootGo.transform, Vector2.zero, Vector2.one, Vector2.zero, Vector2.zero);
+            StretchRect(formGo.GetComponent<RectTransform>());
+            var formBackground = formGo.AddComponent<Image>();
+            formBackground.color = new Color(0.08f, 0.08f, 0.1f, 0.9f);
+
+            var emailInput = CreateInputField(formGo.transform, "EmailInput", new Vector2(0f, 1f), new Vector2(1f, 1f), new Vector2(0f, -10f), new Vector2(-16f, 30f), "Email");
+            var passwordInput = CreateInputField(formGo.transform, "PasswordInput", new Vector2(0f, 1f), new Vector2(1f, 1f), new Vector2(0f, -46f), new Vector2(-16f, 30f), "Пароль");
+            passwordInput.contentType = TMP_InputField.ContentType.Password;
+
+            var errorText = CreateText(formGo.transform, "ErrorText", new Vector2(0f, 1f), new Vector2(1f, 1f), new Vector2(8f, -82f), new Vector2(-16f, 20f), 11, TextAlignmentOptions.TopLeft);
+            errorText.color = new Color(1f, 0.4f, 0.4f);
+
+            var loginButtonGo = CreateButton(formGo.transform, "LoginButton", "Войти", new Vector2(0f, 0f), new Vector2(1f, 0f), new Vector2(8f, 10f), new Vector2(-16f, 30f));
+
+            // -- состояние "вошли" --
+            var loggedInGo = CreateUIRect("LoggedInPanel", rootGo.transform, Vector2.zero, Vector2.one, Vector2.zero, Vector2.zero);
+            StretchRect(loggedInGo.GetComponent<RectTransform>());
+            var loggedInBackground = loggedInGo.AddComponent<Image>();
+            loggedInBackground.color = new Color(0.08f, 0.08f, 0.1f, 0.9f);
+
+            var loggedInLabel = CreateText(loggedInGo.transform, "LoggedInLabel", new Vector2(0f, 1f), new Vector2(1f, 1f), new Vector2(8f, -10f), new Vector2(-16f, 24f), 13, TextAlignmentOptions.TopLeft);
+            var logoutButtonGo = CreateButton(loggedInGo.transform, "LogoutButton", "Выйти", new Vector2(0f, 0f), new Vector2(1f, 0f), new Vector2(8f, 10f), new Vector2(-16f, 30f));
+
+            loggedInGo.SetActive(false);
+
+            var controller = rootGo.AddComponent<LoginPanelController>();
+            AssignSerializedField(controller, "panelRoot", formGo);
+            AssignSerializedField(controller, "emailInput", emailInput);
+            AssignSerializedField(controller, "passwordInput", passwordInput);
+            AssignSerializedField(controller, "errorText", errorText);
+            AssignSerializedField(controller, "loginButton", loginButtonGo.GetComponent<Button>());
+            AssignSerializedField(controller, "loggedInRoot", loggedInGo);
+            AssignSerializedField(controller, "loggedInLabel", loggedInLabel);
+            AssignSerializedField(controller, "logoutButton", logoutButtonGo.GetComponent<Button>());
+
+            return controller;
+        }
+
+        private static TMP_InputField CreateInputField(Transform parent, string name, Vector2 anchorMin, Vector2 anchorMax, Vector2 anchoredPosition, Vector2 sizeDelta, string placeholderText)
+        {
+            var go = CreateUIRect(name, parent, anchorMin, anchorMax, anchoredPosition, sizeDelta);
+            var background = go.AddComponent<Image>();
+            background.color = new Color(1f, 1f, 1f, 0.08f);
+
+            var textArea = new GameObject("Text Area", typeof(RectTransform));
+            textArea.transform.SetParent(go.transform, false);
+            StretchRect(textArea.GetComponent<RectTransform>(), 6);
+
+            var placeholder = CreateText(textArea.transform, "Placeholder", Vector2.zero, Vector2.one, Vector2.zero, Vector2.zero, 12, TextAlignmentOptions.MidlineLeft);
+            placeholder.text = placeholderText;
+            placeholder.color = new Color(1f, 1f, 1f, 0.5f);
+            placeholder.fontStyle = FontStyles.Italic;
+
+            var text = CreateText(textArea.transform, "Text", Vector2.zero, Vector2.one, Vector2.zero, Vector2.zero, 12, TextAlignmentOptions.MidlineLeft);
+
+            var inputField = go.AddComponent<TMP_InputField>();
+            inputField.textViewport = textArea.GetComponent<RectTransform>();
+            inputField.textComponent = text;
+            inputField.placeholder = placeholder;
+
+            return inputField;
+        }
+
         private static SearchResultItem BuildSearchResultItemPrefab()
         {
             var itemGo = new GameObject("SearchResultItem", typeof(RectTransform));
@@ -272,7 +341,7 @@ namespace ThreeDEducation.EditorTools
             return prefab.GetComponent<SearchResultItem>();
         }
 
-        private static void BuildGameManager(InformationPanelController informationPanel)
+        private static void BuildGameManager(InformationPanelController informationPanel, SearchPanelController searchPanel, LoginPanelController loginPanel)
         {
             var gameManagerGo = new GameObject("GameManager");
             var objectSelector = gameManagerGo.AddComponent<ObjectSelector>();
@@ -280,6 +349,8 @@ namespace ThreeDEducation.EditorTools
 
             AssignSerializedField(bootstrap, "objectSelector", objectSelector);
             AssignSerializedField(bootstrap, "informationPanel", informationPanel);
+            AssignSerializedField(bootstrap, "searchPanel", searchPanel);
+            AssignSerializedField(bootstrap, "loginPanel", loginPanel);
         }
 
         // ---------- UI helpers ----------

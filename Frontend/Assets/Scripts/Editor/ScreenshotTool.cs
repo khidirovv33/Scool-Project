@@ -20,6 +20,16 @@ namespace ThreeDEducation.EditorTools
                 return;
             }
 
+            // ScreenSpaceOverlay Canvas не попадает в camera.Render() — временно переключаем
+            // на ScreenSpaceCamera только для снимка, сцену не сохраняем.
+            var canvas = Object.FindFirstObjectByType<Canvas>();
+            if (canvas != null && canvas.renderMode == RenderMode.ScreenSpaceOverlay)
+            {
+                canvas.renderMode = RenderMode.ScreenSpaceCamera;
+                canvas.worldCamera = camera;
+                canvas.planeDistance = 1f;
+            }
+
             const int width = 1280;
             const int height = 720;
 
